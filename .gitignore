@@ -1,0 +1,6 @@
+# local tooling
+.claude/
+.playwright-mcp/
+Thumbs.db
+desktop.ini
+.DS_Store

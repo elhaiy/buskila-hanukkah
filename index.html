@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="גיבורי המכבים">
+<meta name="description" content="משחק הרפתקאות לחנוכה: איתן, מעוז, רני ויתיר מדליקים 8 נרות!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="גיבורי המכבים — משפחת בוסקילה">
+<meta property="og:description" content="איתן, מעוז, רני ויתיר מדליקים 8 נרות! משחק הרפתקאות לכל המשפחה, במחשב, בטלפון ובטאבלט.">
+<meta property="og:url" content="https://elhaiy.github.io/buskila-hanukkah/">
+<meta property="og:image" content="https://elhaiy.github.io/buskila-hanukkah/assets/title.jpg">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>גיבורי המכבים · משפחת בוסקילה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- loading -->
+  <section id="loading" class="screen show">
+    <div class="loader">טוען את האור…</div>
+  </section>
+
+  <!-- title -->
+  <section id="title" class="screen">
+    <div class="title-bg"></div>
+    <img class="logo" src="assets/logo.png" alt="גיבורי המכבים">
+    <div class="title-buttons">
+      <button class="btn big" data-go="select">שחקו!</button>
+      <button class="btn" data-go="howto">איך משחקים?</button>
+    </div>
+    <button class="mute-btn" title="צליל (M)">🔊</button>
+    <button class="fs-btn" title="מסך מלא">⛶</button>
+  </section>
+
+  <!-- how to -->
+  <section id="howto" class="screen panel-screen">
+    <div class="panel">
+      <h2>איך משחקים?</h2>
+      <p>היוונים כבשו את ירושלים! עזרו לאיתן, מעוז, רני ויתיר להגיע בכל לילה אל המנורה ולהדליק נר — 8 לילות, 8 נרות.</p>
+      <ul class="keys">
+        <li><kbd>←</kbd><kbd>→</kbd> הליכה</li>
+        <li><kbd>רווח</kbd> / <kbd>↑</kbd> קפיצה</li>
+        <li><kbd>X</kbd> כוח מיוחד</li>
+        <li><kbd>1</kbd>–<kbd>4</kbd> או <kbd>Q</kbd> החלפת גיבור באמצע השלב</li>
+        <li><kbd>P</kbd> עצירה · <kbd>M</kbd> צליל</li>
+      </ul>
+      <p class="touch-only">בטלפון ובטאבלט: האגודל השמאלי על ◀ ▶ להליכה, ונגיעה בצד ימין של המסך לקפיצה. ✦ = כוח מיוחד, ⇄ או נגיעה בתמונת גיבור = החלפה.</p>
+      <p>זהירות! קפצו מעל מדורות אש, חכו שסילוני האש ייכבו, תפסו רפסודות נעות, אל תתעכבו על מדפים סדוקים, והתחמקו מסלעים ומחיצים. בלילה השמיני מחכה מפקד יווני ענק.</p>
+      <p>קפצו על ראשי החיילים כדי להפיל אותם. אספו סופגניות 🍩, סביבונים, מגנים (לב נוסף) ואת כד השמן הנסתר!</p>
+      <button class="btn" data-go="title">חזרה</button>
+    </div>
+  </section>
+
+  <!-- character + difficulty -->
+  <section id="select" class="screen panel-screen">
+    <div class="panel wide">
+      <h2>בחרו גיבור</h2>
+      <div id="cards" class="cards"></div>
+      <p class="hint">אפשר להחליף גיבור בכל רגע במשחק (מקשים 1–4, או נגיעה בתמונה)</p>
+      <h3>רמת קושי</h3>
+      <div id="diffs" class="diffs">
+        <button class="btn diff" data-diff="easy">קל<small>5 לבבות · לילדים קטנים</small></button>
+        <button class="btn diff" data-diff="normal">בינוני<small>4 לבבות</small></button>
+        <button class="btn diff" data-diff="hard">קשה<small>3 לבבות · חיילים זורקים חניתות</small></button>
+      </div>
+      <div class="row">
+        <button class="btn" data-go="title">חזרה</button>
+        <button class="btn big" data-go="nights">המשך ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- night select -->
+  <section id="nights" class="screen panel-screen">
+    <div class="panel wide">
+      <h2>איזה לילה מדליקים?</h2>
+      <div id="nightBtns" class="night-btns"></div>
+      <p class="hint" id="nightHint"></p>
+      <div class="row"><button class="btn" data-go="select">חזרה</button></div>
+    </div>
+  </section>
+
+  <!-- intro card -->
+  <section id="intro" class="screen panel-screen dim">
+    <div class="panel">
+      <h2 id="introTitle"></h2>
+      <p id="introText"></p>
+      <button class="btn big" id="introGo">יוצאים לדרך!</button>
+    </div>
+  </section>
+
+  <!-- level complete -->
+  <section id="complete" class="screen panel-screen dim">
+    <div class="panel">
+      <h2 id="completeTitle"></h2>
+      <canvas id="hanukkiah" width="520" height="260"></canvas>
+      <p id="completeText"></p>
+      <div class="row">
+        <button class="btn" data-go="nights">תפריט</button>
+        <button class="btn big" id="nextNight">הלילה הבא ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- game over -->
+  <section id="gameover" class="screen panel-screen dim">
+    <div class="panel">
+      <h2>אוי! נגמרו הלבבות</h2>
+      <p>גם המכבים לא ניצחו בפעם הראשונה. נסו שוב!</p>
+      <div class="row">
+        <button class="btn" data-go="nights">תפריט</button>
+        <button class="btn big" id="retry">נסו שוב</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- pause -->
+  <section id="pause" class="screen panel-screen dim">
+    <div class="panel">
+      <h2>הפסקה</h2>
+      <div class="row">
+        <button class="btn" data-go="nights">יציאה לתפריט</button>
+        <button class="btn big" id="resume">המשך</button>
+      </div>
+      <button class="btn fs-btn-text fs-btn">⛶ מסך מלא</button>
+    </div>
+  </section>
+
+  <!-- victory -->
+  <section id="victory" class="screen">
+    <div class="title-bg"></div>
+    <div class="victory-box">
+      <h1>נס גדול היה פה!</h1>
+      <p>איתן, מעוז, רני ויתיר הדליקו את כל שמונת הנרות.<br>חג אורים שמח!</p>
+      <p id="victoryScore"></p>
+      <button class="btn big" data-go="title">לתפריט הראשי</button>
+    </div>
+  </section>
+
+  <!-- touch controls -->
+  <div id="touch" aria-hidden="true">
+    <div class="tleft">
+      <div class="tb" data-key="left">◀</div>
+      <div class="tb" data-key="right">▶</div>
+    </div>
+    <div class="tright">
+      <div class="tb small" data-key="switch">⇄</div>
+      <div class="tb ability" data-key="ability"><span>✦</span></div>
+      <div class="tb jump" data-key="jump">⤒</div>
+    </div>
+    <div class="tb tpause" data-key="pause">❚❚</div>
+  </div>
+</div>
+<div id="rotate">📱↻<br>סובבו את הטלפון לרוחב כדי לשחק</div>
+<script src="js/family.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
